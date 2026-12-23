@@ -74,6 +74,9 @@ class AdaptiveDemo extends StatelessWidget {
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
         ),
       ),
+      // Frosted-glass, pill-shaped bar that floats above the body content
+      // instead of the standard docked, opaque NavigationBar.
+      navigationStyle: AdaptiveNavigationStyle.floating,
       body: (index) => _pages[index].build(context),
       floatingActionButton: FloatingActionButton(
         onPressed: () {},

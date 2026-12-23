@@ -12,3 +12,4 @@ export 'src/adaptive_layout.dart';
 export 'src/breakpoints.dart';
 export 'src/slot_layout.dart';
 export 'src/adaptive_destination.dart';
+export 'src/floating_navigation_bar.dart';

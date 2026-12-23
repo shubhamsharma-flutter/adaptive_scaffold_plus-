@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'adaptive_destination.dart';
 import 'breakpoints.dart';
+import 'floating_navigation_bar.dart';
 
 /// A high-level scaffold that automatically adapts its navigation pattern
 /// based on screen size, following Material 3 guidelines.
@@ -98,6 +99,28 @@ class AdaptiveScaffoldPlus extends StatefulWidget {
   /// Whether the body should resize when keyboard appears.
   final bool? resizeToAvoidBottomInset;
 
+  /// Visual style of the navigation surface on small screens.
+  /// Defaults to [AdaptiveNavigationStyle.docked] (a standard, opaque
+  /// [NavigationBar]). Set to [AdaptiveNavigationStyle.floating] for a
+  /// frosted-glass, pill-shaped bar that floats above the body content.
+  final AdaptiveNavigationStyle navigationStyle;
+
+  /// Margin around the bar when [navigationStyle] is
+  /// [AdaptiveNavigationStyle.floating].
+  final EdgeInsets floatingNavigationMargin;
+
+  /// Blur strength of the frosted-glass effect when [navigationStyle] is
+  /// [AdaptiveNavigationStyle.floating].
+  final double floatingNavigationBlur;
+
+  /// Opacity of the bar surface when [navigationStyle] is
+  /// [AdaptiveNavigationStyle.floating].
+  final double floatingNavigationOpacity;
+
+  /// Height of the bar itself when [navigationStyle] is
+  /// [AdaptiveNavigationStyle.floating].
+  final double floatingNavigationHeight;
+
   const AdaptiveScaffoldPlus({
     super.key,
     required this.destinations,
@@ -118,6 +141,12 @@ class AdaptiveScaffoldPlus extends StatefulWidget {
     this.transitionDuration = const Duration(milliseconds: 200),
     this.backgroundColor,
     this.resizeToAvoidBottomInset,
+    this.navigationStyle = AdaptiveNavigationStyle.docked,
+    this.floatingNavigationMargin =
+        const EdgeInsets.fromLTRB(16, 0, 16, 16),
+    this.floatingNavigationBlur = 30,
+    this.floatingNavigationOpacity = 0.45,
+    this.floatingNavigationHeight = 56,
   }) : assert(destinations.length >= 2, 'At least 2 destinations required.');
 
   @override
@@ -152,9 +181,12 @@ class _AdaptiveScaffoldPlusState extends State<AdaptiveScaffoldPlus> {
   // ── Small: BottomNavigationBar ──────────────────────────────────────────
 
   Widget _buildSmall(BuildContext context) {
+    final isFloating = widget.navigationStyle == AdaptiveNavigationStyle.floating;
+
     return Scaffold(
       backgroundColor: widget.backgroundColor,
       appBar: widget.appBar,
+      extendBody: isFloating,
       floatingActionButton: widget.floatingActionButton,
       floatingActionButtonLocation: widget.floatingActionButtonLocation,
       resizeToAvoidBottomInset: widget.resizeToAvoidBottomInset,
@@ -165,25 +197,38 @@ class _AdaptiveScaffoldPlusState extends State<AdaptiveScaffoldPlus> {
           child: widget.body(_selectedIndex),
         ),
       ),
-      bottomNavigationBar: NavigationBar(
-        backgroundColor: widget.navigationBackgroundColor,
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: _onDestinationSelected,
-        destinations: widget.destinations
-            .map((d) => NavigationDestination(
-                  icon: d.badge != null
-                      ? Badge(label: d.badge, child: Icon(d.icon))
-                      : Icon(d.icon),
-                  selectedIcon: d.badge != null
-                      ? Badge(
-                          label: d.badge,
-                          child: Icon(d.selectedIcon ?? d.icon))
-                      : Icon(d.selectedIcon ?? d.icon),
-                  label: d.label,
-                  tooltip: d.tooltip,
-                ))
-            .toList(),
-      ),
+      bottomNavigationBar: isFloating
+          ? SafeArea(
+              minimum: widget.floatingNavigationMargin,
+              child: FloatingNavigationBar(
+                destinations: widget.destinations,
+                selectedIndex: _selectedIndex,
+                onDestinationSelected: _onDestinationSelected,
+                backgroundColor: widget.navigationBackgroundColor,
+                blurSigma: widget.floatingNavigationBlur,
+                opacity: widget.floatingNavigationOpacity,
+                height: widget.floatingNavigationHeight,
+              ),
+            )
+          : NavigationBar(
+              backgroundColor: widget.navigationBackgroundColor,
+              selectedIndex: _selectedIndex,
+              onDestinationSelected: _onDestinationSelected,
+              destinations: widget.destinations
+                  .map((d) => NavigationDestination(
+                        icon: d.badge != null
+                            ? Badge(label: d.badge, child: Icon(d.icon))
+                            : Icon(d.icon),
+                        selectedIcon: d.badge != null
+                            ? Badge(
+                                label: d.badge,
+                                child: Icon(d.selectedIcon ?? d.icon))
+                            : Icon(d.selectedIcon ?? d.icon),
+                        label: d.label,
+                        tooltip: d.tooltip,
+                      ))
+                  .toList(),
+            ),
     );
   }
 
